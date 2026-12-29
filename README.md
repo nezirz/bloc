@@ -1,5 +1,7 @@
 # bloc 0.2.0 — Blood Lines of Code
 
+[Read the Flutter benchmark](benchmarks/bloc-vs-cloc.md) · [Reproduce the comparison](benchmarks/README.md) · [Raw data](benchmarks/results/runs.csv)
+
 Broji fajlove, prazne linije, komentare i kod po programskom jeziku. Izvršni program je napisan u Bloodu. Za pokretanje ne treba Perl, Python niti instaliran cloc. Git opcije zahtijevaju lokalni Git.
 
 ```sh
