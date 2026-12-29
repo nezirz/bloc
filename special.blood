@@ -1,0 +1,105 @@
+namespace bloc
+
+// Languages where the context of an entire line determines its category.
+@derive(Copy)
+struct Context {
+    block: bool = false,
+    nesting: u64 = 0,
+    source: bool = false,
+    indent: u64 = std.u64.MAX,
+    vb_header: bool = false,
+}
+
+fn contextual(lang: str) -> bool {
+    lang == "TLA+" || lang == "Windows Message File" || lang == "JCL" ||
+    lang == "MATLAB" || lang == "Org Mode" || lang == "Rmd" || lang == "Jupyter Notebook" ||
+    lang == "Literate Idris" || lang == "Literate Haskell" || lang == "Visual Basic" ||
+    lang == "reStructuredText" || lang == "Haml" || lang == "Slim" || lang == "DIET" ||
+    lang == "Perl" || lang == "Brainfuck"
+}
+
+fn classify_line(raw: str, lang: str, mut ctx: Context) -> u8 {
+    let t = raw.trim()
+    if t.is_empty() { return 0 }
+    if lang == "JCL" && t == "/*" { return 1 }
+    if lang == "Windows Message File" && t.starts_with(";#") { return 2 }
+    if lang == "TLA+" {
+        if t.starts_with("PlusCal options") { return 2 }
+        if t.starts_with("--algorithm") || t.starts_with("--fair algorithm") { ctx.source = true }
+        if ctx.source {
+            if t.contains("{") { ctx.nesting += 1 }
+            if t.contains("}") && ctx.nesting > 0 {
+                ctx.nesting -= 1
+                if ctx.nesting == 0 { ctx.source = false }
+            }
+            if t == "end algorithm;" || t == "*)" { ctx.source = false }
+            if t != "*)" { return 2 }
+        }
+    }
+    if lang == "MATLAB" {
+        if t == "%{" { ctx.nesting += 1 }
+        if t == "%}" && ctx.nesting > 0 { ctx.nesting -= 1 }
+        if ctx.nesting > 0 || t.starts_with("%") { return 1 }
+        return 2
+    }
+    if lang == "Org Mode" {
+        if t.starts_with("* ") { ctx.block = t.starts_with("* COMMENT") }
+        if t.starts_with("#+begin_comment") { ctx.block = true }
+        if t.starts_with("#+end_comment") { ctx.block = false; return 1 }
+        if ctx.block || t.starts_with("# ") { return 1 }
+        return 2
+    }
+    if lang == "Jupyter Notebook" {
+        if t.starts_with("\"cell_type\"") { ctx.block = t.contains("\"code\"") }
+        if ctx.source {
+            if t.starts_with("]") { ctx.source = false; ctx.block = false }
+            else if t.starts_with("\"") && !t[1..t.len()].trim().starts_with("#") && t != "\"\\n\"," { return 2 }
+        } else if ctx.block && t.starts_with("\"source\"") { ctx.source = true }
+        return 1
+    }
+    if lang == "Rmd" {
+        if t.starts_with("```") { ctx.block = t.starts_with("```{"); return 1 }
+        if !ctx.block || t.starts_with("#") { return 1 }
+        return 2
+    }
+    if lang == "Literate Idris" || lang == "Literate Haskell" {
+        if t == "\\begin{code}" { ctx.block = true; return 1 }
+        if t == "\\end{code}" { ctx.block = false; return 1 }
+        if !ctx.block && !t.starts_with(">") { return 1 }
+        if t.starts_with("> {-") { ctx.source = true }
+        if ctx.source {
+            if t.contains("-}") { ctx.source = false }
+            return 1
+        }
+        if t == ">" || t.starts_with("> --") { return 1 }
+        return 2
+    }
+    if lang == "Visual Basic" && ctx.vb_header {
+        if t.starts_with("Attribute VB_Name") { ctx.vb_header = false }
+        return 1
+    }
+    if lang == "Perl" {
+        if t == "__END__" || t == "__DATA__" { ctx.block = true }
+        if ctx.block { return 1 }
+    }
+    if lang == "Brainfuck" {
+        for i in 0..t.len() {
+            let c = t.byte(i)
+            if c == 43 || c == 45 || c == 60 || c == 62 || c == 91 || c == 93 || c == 44 || c == 46 { return 2 }
+        }
+        return 1
+    }
+    if lang == "reStructuredText" || lang == "Haml" || lang == "Slim" || lang == "DIET" {
+        let indent = 0u64
+        while indent < raw.len() && raw.byte(indent) <= 32 { indent += 1 }
+        if indent > ctx.indent { return 1 }
+        ctx.indent = std.u64.MAX
+        if (lang == "reStructuredText" && t.starts_with("..")) ||
+            (lang == "Haml" && (t.starts_with("-#") || t.starts_with("/"))) ||
+            (lang == "Slim" && t.starts_with("/")) || (lang == "DIET" && t.starts_with("//")) {
+            if !t.starts_with("/[") { ctx.indent = indent }
+            return 1
+        }
+    }
+    3
+}

@@ -1,0 +1,14 @@
+.blood/
+*.exe
+*.dll
+*.pdb
+*.lib
+*.exp
+*.o
+*.obj
+/bloc
+.toolchain/
+
+/bloc-benchmark.zip
+.DS_Store
+__pycache__/

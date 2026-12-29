@@ -1,0 +1,20 @@
+--skip-uniqueness
+cloc {'blank': 5113, 'comment': 11047, 'code': 27384, 'nFiles': 532}
+bloc {'nFiles': 532, 'blank': 5113, 'comment': 11047, 'code': 27384}
+Exact 532 / 532 extra 0
+Default deduplication
+cloc {'blank': 4090, 'comment': 7463, 'code': 24116, 'nFiles': 454}
+bloc {'nFiles': 454, 'blank': 4090, 'comment': 7463, 'code': 24116}
+Exact 454 / 454 extra 0
+--skip-uniqueness --strip-str-comments
+cloc {'blank': 5113, 'comment': 11019, 'code': 27412, 'nFiles': 532}
+bloc {'nFiles': 532, 'blank': 5113, 'comment': 11019, 'code': 27412}
+Exact 532 / 532 extra 0
+--skip-uniqueness --docstring-as-code
+cloc {'blank': 5113, 'comment': 10880, 'code': 27551, 'nFiles': 532}
+bloc {'nFiles': 532, 'blank': 5113, 'comment': 10880, 'code': 27551}
+Exact 532 / 532 extra 0
+--skip-uniqueness --only-count-files
+cloc {'blank': 0, 'comment': 0, 'code': 0, 'nFiles': 532}
+bloc {'nFiles': 532, 'blank': 0, 'comment': 0, 'code': 0}
+Exact 532 / 532 extra 0

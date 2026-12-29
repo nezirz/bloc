@@ -1,0 +1,48 @@
+{
+  "refs": {
+    "flutter": "3b62efc2a3da49882f43c372e0bc53daef7295a6",
+    "facefusion": "5b7d145aa7659a5997f304dc059bce5005270c1d",
+    "cloc": "c06fce0ed268ec2a497e7997b5bd33422445cf62"
+  },
+  "machine": "Apple M2 Max",
+  "memory_bytes": 34359738368,
+  "cores": 12,
+  "os": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "macOS": "27.2.1",
+  "python": "3.14.7",
+  "perl": "v5.34.1",
+  "blood": "blood 0.0.26 (#26b18274, store vintage #33f2e756)",
+  "pairs": 8,
+  "tools": {
+    "bloc": {
+      "version": "bloc 0.2.0",
+      "sha256": "cff82117c54ad446d05d66fccbc440d2a687c74c4f30f9a567d84756dbf1593e"
+    },
+    "cloc": {
+      "version": "2.13",
+      "sha256": "1f06a5963de789197c08365fc0be103b7bbd21effc465eaacacf23b0421ab3b1"
+    }
+  },
+  "source": {
+    "archives.blood": "df01444835eefbfda1ab8ee34d22804b29db924155f6f9b34b4f2b7c4c78b2c6",
+    "catalog.blood": "4772a4eb0312eefd604f32f087771f95ef2b7191282a2cce040e5bd08af99a28",
+    "cli.blood": "b3eb380b347fe61aff211a0e1a3acff694994c342e2c11c3cd9054f4648b6c0f",
+    "diff.blood": "2e1da1276813701e2365c2e69c93d0b904f7b8e39c327edcfa16e87795ed0c3a",
+    "languages.blood": "8b846bafbb7742f290046dc914955e9c3a17bcae59e5f6a30f0e6fe98ab5f168",
+    "main.blood": "514364c3856373363bccfb3fad6409f1a84cf9b3ce6c99a537640a7ac33489d7",
+    "package.blood": "4d9f275780b3b54dc6c697cafbeb6aa9c9bcdda0a148280d36f8ce82b68f3546",
+    "report.blood": "bd77d75625f078bbbd357cc7d368691ff26029e53e6712fd3c5ced3ce7504b04",
+    "scan.blood": "0287e974f0af5904d886cf8fcb731e6cdd5b603db999fd301d9991016a030842",
+    "sources.blood": "ae8d0d10bbe33b65042c5856006c4312385aba1da5bdc28a89b3cb2693e3678d",
+    "special.blood": "26a54c92abf50bca75c70af40bfc8f9d35eb48dcb948f53da39a8b205831e0ef",
+    "sql.blood": "4274486dff6902f966fcd8634ac75c9877bf8a6163d3309d2d50994f09575e4f",
+    "tests.blood": "eb08cdf2d2c43952a562d5e05a76ac7597b3b057b32a8c2a030c77c43c96aca4"
+  },
+  "folders": {
+    "animation": ".toolchain/bench-inputs/3b62efc2a3da49882f43c372e0bc53daef7295a6/packages/flutter/lib/src/animation",
+    "facefusion": ".toolchain/bench-inputs/5b7d145aa7659a5997f304dc059bce5005270c1d",
+    "cloc-tests": ".toolchain/cloc/tests/inputs",
+    "framework": ".toolchain/bench-inputs/3b62efc2a3da49882f43c372e0bc53daef7295a6/packages/flutter/lib",
+    "flutter": ".toolchain/bench-inputs/3b62efc2a3da49882f43c372e0bc53daef7295a6"
+  }
+}

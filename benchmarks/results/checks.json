@@ -1,0 +1,1287 @@
+{
+  "animation": {
+    "bloc": {
+      "nFiles": 8,
+      "blank": 476,
+      "comment": 2565,
+      "code": 2177
+    },
+    "cloc": {
+      "blank": 476,
+      "comment": 2565,
+      "code": 2177,
+      "nFiles": 8
+    },
+    "exact": 8,
+    "differences": {}
+  },
+  "facefusion": {
+    "bloc": {
+      "nFiles": 202,
+      "blank": 3986,
+      "comment": 0,
+      "code": 16440
+    },
+    "cloc": {
+      "blank": 3986,
+      "comment": 0,
+      "code": 16440,
+      "nFiles": 202
+    },
+    "exact": 202,
+    "differences": {}
+  },
+  "cloc-tests": {
+    "bloc": {
+      "nFiles": 454,
+      "blank": 4090,
+      "comment": 7463,
+      "code": 24116
+    },
+    "cloc": {
+      "blank": 4090,
+      "comment": 7463,
+      "code": 24116,
+      "nFiles": 454
+    },
+    "exact": 454,
+    "differences": {}
+  },
+  "framework": {
+    "bloc": {
+      "nFiles": 681,
+      "blank": 51421,
+      "comment": 179981,
+      "code": 316069
+    },
+    "cloc": {
+      "blank": 51421,
+      "comment": 179981,
+      "code": 316069,
+      "nFiles": 681
+    },
+    "exact": 681,
+    "differences": {}
+  },
+  "flutter": {
+    "bloc": {
+      "nFiles": 6121,
+      "blank": 254596,
+      "comment": 311474,
+      "code": 1793935
+    },
+    "cloc": {
+      "blank": 254596,
+      "comment": 312466,
+      "code": 1792943,
+      "nFiles": 6121
+    },
+    "exact": 6035,
+    "differences": {
+      "dev/bots/test/analyze-gen-defaults/dev/tools/gen_defaults/bin/template.dart": [
+        {
+          "language": "Dart",
+          "blank": 31,
+          "comment": 76,
+          "code": 174
+        },
+        {
+          "blank": 31,
+          "comment": 82,
+          "code": 168,
+          "language": "Dart"
+        }
+      ],
+      "dev/bots/test/analyze-test-input/root/dev/tools/localization/bin/gen_localizations.dart": [
+        {
+          "language": "Dart",
+          "blank": 2,
+          "comment": 3,
+          "code": 15
+        },
+        {
+          "blank": 2,
+          "comment": 6,
+          "code": 12,
+          "language": "Dart"
+        }
+      ],
+      "dev/bots/test/check_code_samples_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 14,
+          "comment": 6,
+          "code": 228
+        },
+        {
+          "blank": 14,
+          "comment": 13,
+          "code": 221,
+          "language": "Dart"
+        }
+      ],
+      "dev/devicelab/bin/tasks/gradle_java8_compile_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 13,
+          "comment": 3,
+          "code": 82
+        },
+        {
+          "blank": 13,
+          "comment": 9,
+          "code": 76,
+          "language": "Dart"
+        }
+      ],
+      "dev/devicelab/bin/tasks/plugin_dependencies_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 54,
+          "comment": 12,
+          "code": 279
+        },
+        {
+          "blank": 54,
+          "comment": 13,
+          "code": 278,
+          "language": "Dart"
+        }
+      ],
+      "dev/devicelab/lib/tasks/android_choreographer_do_frame_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 25,
+          "comment": 10,
+          "code": 138
+        },
+        {
+          "blank": 25,
+          "comment": 11,
+          "code": 137,
+          "language": "Dart"
+        }
+      ],
+      "dev/devicelab/lib/tasks/native_assets_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 29,
+          "comment": 8,
+          "code": 205
+        },
+        {
+          "blank": 29,
+          "comment": 10,
+          "code": 203,
+          "language": "Dart"
+        }
+      ],
+      "dev/integration_tests/flutter_gallery/test/example_code_parser_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 12,
+          "comment": 3,
+          "code": 46
+        },
+        {
+          "blank": 12,
+          "comment": 10,
+          "code": 39,
+          "language": "Dart"
+        }
+      ],
+      "dev/snippets/test/snippet_parser_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 29,
+          "comment": 4,
+          "code": 275
+        },
+        {
+          "blank": 29,
+          "comment": 82,
+          "code": 197,
+          "language": "Dart"
+        }
+      ],
+      "dev/snippets/test/snippets_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 45,
+          "comment": 7,
+          "code": 373
+        },
+        {
+          "blank": 45,
+          "comment": 11,
+          "code": 369,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/bin/generate_gradle_lockfiles.dart": [
+        {
+          "language": "Dart",
+          "blank": 65,
+          "comment": 29,
+          "code": 327
+        },
+        {
+          "blank": 65,
+          "comment": 53,
+          "code": 303,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/action_chip_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 17,
+          "comment": 3,
+          "code": 96
+        },
+        {
+          "blank": 17,
+          "comment": 11,
+          "code": 88,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/app_bar_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 25,
+          "comment": 3,
+          "code": 84
+        },
+        {
+          "blank": 25,
+          "comment": 7,
+          "code": 80,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/button_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 31,
+          "comment": 4,
+          "code": 162
+        },
+        {
+          "blank": 31,
+          "comment": 5,
+          "code": 161,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/chip_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 15,
+          "comment": 3,
+          "code": 77
+        },
+        {
+          "blank": 15,
+          "comment": 11,
+          "code": 69,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/color_scheme_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 8,
+          "comment": 5,
+          "code": 131
+        },
+        {
+          "blank": 8,
+          "comment": 7,
+          "code": 129,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/date_picker_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 37,
+          "comment": 3,
+          "code": 222
+        },
+        {
+          "blank": 37,
+          "comment": 5,
+          "code": 220,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/drawer_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 9,
+          "comment": 3,
+          "code": 39
+        },
+        {
+          "blank": 9,
+          "comment": 7,
+          "code": 35,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/filter_chip_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 17,
+          "comment": 3,
+          "code": 123
+        },
+        {
+          "blank": 17,
+          "comment": 11,
+          "code": 115,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/icon_button_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 44,
+          "comment": 3,
+          "code": 275
+        },
+        {
+          "blank": 44,
+          "comment": 5,
+          "code": 273,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/input_chip_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 15,
+          "comment": 3,
+          "code": 102
+        },
+        {
+          "blank": 15,
+          "comment": 11,
+          "code": 94,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/input_decorator_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 18,
+          "comment": 4,
+          "code": 218
+        },
+        {
+          "blank": 18,
+          "comment": 13,
+          "code": 209,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/menu_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 43,
+          "comment": 3,
+          "code": 227
+        },
+        {
+          "blank": 43,
+          "comment": 18,
+          "code": 212,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/motion_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 10,
+          "comment": 8,
+          "code": 78
+        },
+        {
+          "blank": 10,
+          "comment": 34,
+          "code": 52,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/popup_menu_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 11,
+          "comment": 3,
+          "code": 46
+        },
+        {
+          "blank": 11,
+          "comment": 8,
+          "code": 41,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/search_bar_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 17,
+          "comment": 3,
+          "code": 74
+        },
+        {
+          "blank": 17,
+          "comment": 4,
+          "code": 73,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/search_view_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 16,
+          "comment": 3,
+          "code": 45
+        },
+        {
+          "blank": 16,
+          "comment": 4,
+          "code": 44,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/surface_tint.dart": [
+        {
+          "language": "Dart",
+          "blank": 3,
+          "comment": 3,
+          "code": 20
+        },
+        {
+          "blank": 3,
+          "comment": 7,
+          "code": 16,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/switch_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 30,
+          "comment": 3,
+          "code": 205
+        },
+        {
+          "blank": 30,
+          "comment": 6,
+          "code": 202,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/tabs_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 29,
+          "comment": 3,
+          "code": 135
+        },
+        {
+          "blank": 29,
+          "comment": 10,
+          "code": 128,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/template.dart": [
+        {
+          "language": "Dart",
+          "blank": 32,
+          "comment": 78,
+          "code": 180
+        },
+        {
+          "blank": 32,
+          "comment": 86,
+          "code": 172,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/lib/time_picker_template.dart": [
+        {
+          "language": "Dart",
+          "blank": 42,
+          "comment": 3,
+          "code": 317
+        },
+        {
+          "blank": 42,
+          "comment": 30,
+          "code": 290,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_defaults/test/gen_defaults_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 99,
+          "comment": 27,
+          "code": 414
+        },
+        {
+          "blank": 99,
+          "comment": 115,
+          "code": 326,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_keycodes/lib/ios_code_gen.dart": [
+        {
+          "language": "Dart",
+          "blank": 17,
+          "comment": 14,
+          "code": 139
+        },
+        {
+          "blank": 17,
+          "comment": 16,
+          "code": 137,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/gen_keycodes/lib/keyboard_keys_code_gen.dart": [
+        {
+          "language": "Dart",
+          "blank": 22,
+          "comment": 14,
+          "code": 191
+        },
+        {
+          "blank": 22,
+          "comment": 15,
+          "code": 190,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/localization/bin/gen_date_localizations.dart": [
+        {
+          "language": "Dart",
+          "blank": 29,
+          "comment": 37,
+          "code": 200
+        },
+        {
+          "blank": 29,
+          "comment": 47,
+          "code": 190,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/localization/bin/gen_localizations.dart": [
+        {
+          "language": "Dart",
+          "blank": 40,
+          "comment": 125,
+          "code": 556
+        },
+        {
+          "blank": 40,
+          "comment": 149,
+          "code": 532,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/localization/bin/gen_subtag_registry.dart": [
+        {
+          "language": "Dart",
+          "blank": 7,
+          "comment": 7,
+          "code": 25
+        },
+        {
+          "blank": 7,
+          "comment": 11,
+          "code": 21,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/localization/gen_cupertino_localizations.dart": [
+        {
+          "language": "Dart",
+          "blank": 14,
+          "comment": 5,
+          "code": 59
+        },
+        {
+          "blank": 14,
+          "comment": 22,
+          "code": 42,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/localization/gen_material_localizations.dart": [
+        {
+          "language": "Dart",
+          "blank": 14,
+          "comment": 5,
+          "code": 59
+        },
+        {
+          "blank": 14,
+          "comment": 22,
+          "code": 42,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/localization/gen_widgets_localizations.dart": [
+        {
+          "language": "Dart",
+          "blank": 15,
+          "comment": 8,
+          "code": 56
+        },
+        {
+          "blank": 15,
+          "comment": 28,
+          "code": 36,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/localization/localizations_utils.dart": [
+        {
+          "language": "Dart",
+          "blank": 38,
+          "comment": 68,
+          "code": 351
+        },
+        {
+          "blank": 38,
+          "comment": 69,
+          "code": 350,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/mega_gallery.dart": [
+        {
+          "language": "Dart",
+          "blank": 43,
+          "comment": 14,
+          "code": 154
+        },
+        {
+          "blank": 43,
+          "comment": 17,
+          "code": 151,
+          "language": "Dart"
+        }
+      ],
+      "dev/tools/update_icons.dart": [
+        {
+          "language": "Dart",
+          "blank": 61,
+          "comment": 29,
+          "code": 533
+        },
+        {
+          "blank": 61,
+          "comment": 31,
+          "code": 531,
+          "language": "Dart"
+        }
+      ],
+      "engine/src/flutter/lib/web_ui/dev/generate_scene_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 31,
+          "comment": 12,
+          "code": 216
+        },
+        {
+          "blank": 31,
+          "comment": 13,
+          "code": 215,
+          "language": "Dart"
+        }
+      ],
+      "engine/src/flutter/lib/web_ui/dev/test_platform.dart": [
+        {
+          "language": "Dart",
+          "blank": 143,
+          "comment": 215,
+          "code": 779
+        },
+        {
+          "blank": 143,
+          "comment": 216,
+          "code": 778,
+          "language": "Dart"
+        }
+      ],
+      "engine/src/flutter/lib/web_ui/test/engine/dom_http_fetch_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 24,
+          "comment": 18,
+          "code": 197
+        },
+        {
+          "blank": 24,
+          "comment": 24,
+          "code": 191,
+          "language": "Dart"
+        }
+      ],
+      "engine/src/flutter/web_sdk/test/js_access_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 29,
+          "comment": 28,
+          "code": 143
+        },
+        {
+          "blank": 29,
+          "comment": 29,
+          "code": 142,
+          "language": "Dart"
+        }
+      ],
+      "engine/src/flutter/web_sdk/test/sdk_rewriter_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 37,
+          "comment": 5,
+          "code": 168
+        },
+        {
+          "blank": 37,
+          "comment": 9,
+          "code": 164,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/lib/src/build_system/targets/web.dart": [
+        {
+          "language": "Dart",
+          "blank": 112,
+          "comment": 44,
+          "code": 698
+        },
+        {
+          "blank": 112,
+          "comment": 52,
+          "code": 690,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/lib/src/dart/language_version.dart": [
+        {
+          "language": "Dart",
+          "blank": 12,
+          "comment": 33,
+          "code": 74
+        },
+        {
+          "blank": 12,
+          "comment": 34,
+          "code": 73,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/lib/src/flutter_plugins.dart": [
+        {
+          "language": "Dart",
+          "blank": 160,
+          "comment": 267,
+          "code": 1370
+        },
+        {
+          "blank": 160,
+          "comment": 317,
+          "code": 1320,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/lib/src/localizations/gen_l10n.dart": [
+        {
+          "language": "Dart",
+          "blank": 142,
+          "comment": 160,
+          "code": 1223
+        },
+        {
+          "blank": 142,
+          "comment": 162,
+          "code": 1221,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/lib/src/localizations/gen_l10n_templates.dart": [
+        {
+          "language": "Dart",
+          "blank": 53,
+          "comment": 5,
+          "code": 244
+        },
+        {
+          "blank": 53,
+          "comment": 75,
+          "code": 174,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/lib/src/macos/swift_packages.dart": [
+        {
+          "language": "Dart",
+          "blank": 56,
+          "comment": 86,
+          "code": 241
+        },
+        {
+          "blank": 56,
+          "comment": 94,
+          "code": 233,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/lib/src/migrations/swift_package_manager_integration_migration.dart": [
+        {
+          "language": "Dart",
+          "blank": 136,
+          "comment": 89,
+          "code": 956
+        },
+        {
+          "blank": 136,
+          "comment": 111,
+          "code": 934,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/lib/src/migrations/uiscene_migration.dart": [
+        {
+          "language": "Dart",
+          "blank": 38,
+          "comment": 11,
+          "code": 218
+        },
+        {
+          "blank": 38,
+          "comment": 13,
+          "code": 216,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/lib/src/test/flutter_platform.dart": [
+        {
+          "language": "Dart",
+          "blank": 67,
+          "comment": 107,
+          "code": 738
+        },
+        {
+          "blank": 67,
+          "comment": 115,
+          "code": 730,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/lib/src/test/runner.dart": [
+        {
+          "language": "Dart",
+          "blank": 74,
+          "comment": 27,
+          "code": 663
+        },
+        {
+          "blank": 74,
+          "comment": 31,
+          "code": 659,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/lib/src/web/bootstrap.dart": [
+        {
+          "language": "Dart",
+          "blank": 77,
+          "comment": 51,
+          "code": 561
+        },
+        {
+          "blank": 77,
+          "comment": 111,
+          "code": 501,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/lib/src/windows/migrations/show_window_migration.dart": [
+        {
+          "language": "Dart",
+          "blank": 10,
+          "comment": 12,
+          "code": 46
+        },
+        {
+          "blank": 10,
+          "comment": 15,
+          "code": 43,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/commands.shard/hermetic/widget_preview/preview_code_generator_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 52,
+          "comment": 23,
+          "code": 358
+        },
+        {
+          "blank": 52,
+          "comment": 28,
+          "code": 353,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/commands.shard/permeable/widget_preview/widget_preview_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 60,
+          "comment": 23,
+          "code": 534
+        },
+        {
+          "blank": 60,
+          "comment": 25,
+          "code": 532,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/general.shard/android/android_project_migration_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 82,
+          "comment": 4,
+          "code": 581
+        },
+        {
+          "blank": 82,
+          "comment": 15,
+          "code": 570,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/general.shard/android/gradle_utils_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 135,
+          "comment": 117,
+          "code": 1686
+        },
+        {
+          "blank": 135,
+          "comment": 134,
+          "code": 1669,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/general.shard/build_system/build_system_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 150,
+          "comment": 28,
+          "code": 718
+        },
+        {
+          "blank": 150,
+          "comment": 29,
+          "code": 717,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/general.shard/build_system/targets/dart_plugin_registrant_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 44,
+          "comment": 4,
+          "code": 338
+        },
+        {
+          "blank": 44,
+          "comment": 6,
+          "code": 336,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/general.shard/dart/language_version_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 67,
+          "comment": 3,
+          "code": 243
+        },
+        {
+          "blank": 67,
+          "comment": 51,
+          "code": 195,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/general.shard/dart_plugin_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 77,
+          "comment": 12,
+          "code": 1414
+        },
+        {
+          "blank": 77,
+          "comment": 13,
+          "code": 1413,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/general.shard/generate_localizations_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 211,
+          "comment": 52,
+          "code": 3175
+        },
+        {
+          "blank": 211,
+          "comment": 69,
+          "code": 3158,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/general.shard/macos/swift_package_manager_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 47,
+          "comment": 3,
+          "code": 359
+        },
+        {
+          "blank": 47,
+          "comment": 18,
+          "code": 344,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/general.shard/macos/swift_packages_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 29,
+          "comment": 3,
+          "code": 398
+        },
+        {
+          "blank": 29,
+          "comment": 18,
+          "code": 383,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/general.shard/migrations/swift_package_manager_integration_migration_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 307,
+          "comment": 11,
+          "code": 3664
+        },
+        {
+          "blank": 307,
+          "comment": 49,
+          "code": 3626,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/integration.shard/analyze_once_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 53,
+          "comment": 14,
+          "code": 392
+        },
+        {
+          "blank": 53,
+          "comment": 15,
+          "code": 391,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/integration.shard/android_gradle_legacy_flutter_plugins_strings_in_comments_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 16,
+          "comment": 8,
+          "code": 70
+        },
+        {
+          "blank": 16,
+          "comment": 16,
+          "code": 62,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/integration.shard/break_on_framework_exceptions_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 92,
+          "comment": 13,
+          "code": 533
+        },
+        {
+          "blank": 92,
+          "comment": 16,
+          "code": 530,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/integration.shard/default_flavor_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 14,
+          "comment": 4,
+          "code": 56
+        },
+        {
+          "blank": 14,
+          "comment": 5,
+          "code": 55,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/integration.shard/flutter_build_apk_split_per_abi_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 38,
+          "comment": 9,
+          "code": 188
+        },
+        {
+          "blank": 38,
+          "comment": 15,
+          "code": 182,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/integration.shard/isolated/dart_data_asset_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 48,
+          "comment": 37,
+          "code": 355
+        },
+        {
+          "blank": 48,
+          "comment": 42,
+          "code": 350,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/integration.shard/isolated/native_assets_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 44,
+          "comment": 51,
+          "code": 444
+        },
+        {
+          "blank": 44,
+          "comment": 53,
+          "code": 442,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/integration.shard/lldb_init_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 24,
+          "comment": 9,
+          "code": 272
+        },
+        {
+          "blank": 24,
+          "comment": 10,
+          "code": 271,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/integration.shard/test_data/deferred_components_project.dart": [
+        {
+          "language": "Dart",
+          "blank": 49,
+          "comment": 9,
+          "code": 3944
+        },
+        {
+          "blank": 49,
+          "comment": 13,
+          "code": 3940,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/integration.shard/test_data/gen_l10n_project.dart": [
+        {
+          "language": "Dart",
+          "blank": 79,
+          "comment": 6,
+          "code": 1015
+        },
+        {
+          "blank": 79,
+          "comment": 26,
+          "code": 995,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/integration.shard/test_data/hot_reload_project.dart": [
+        {
+          "language": "Dart",
+          "blank": 18,
+          "comment": 3,
+          "code": 90
+        },
+        {
+          "blank": 18,
+          "comment": 19,
+          "code": 74,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/integration.shard/uiscene_migration_test.dart": [
+        {
+          "language": "Dart",
+          "blank": 35,
+          "comment": 14,
+          "code": 326
+        },
+        {
+          "blank": 35,
+          "comment": 17,
+          "code": 323,
+          "language": "Dart"
+        }
+      ],
+      "packages/flutter_tools/test/web.shard/test_data/hot_reload_index_html_samples.dart": [
+        {
+          "language": "Dart",
+          "blank": 15,
+          "comment": 16,
+          "code": 216
+        },
+        {
+          "blank": 15,
+          "comment": 34,
+          "code": 198,
+          "language": "Dart"
+        }
+      ]
+    }
+  }
+}

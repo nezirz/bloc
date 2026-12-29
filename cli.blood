@@ -1,0 +1,187 @@
+namespace bloc
+
+const VERSION: str = "0.2.0"
+
+fn usage() -> str {
+    let out = ""
+    out.push("Usage: bloc [OPTIONS] [FILE|DIR|- ...]\n")
+    out.push("Count physical lines by language. Default path is .; - reads stdin.\n\n")
+    out.push("Compare: --diff OLD NEW [--json] [--by-file] [--ignore-case] [--ignore-whitespace]\n")
+    out.push("         --autoconf  --ignore-case-ext  --follow-links\n")
+    out.push("         --git REV  --git --diff REV1 REV2\n")
+    out.push("         --strip-code=EXT  --strip-comments=EXT  --original-dir\n")
+    out.push("         --sql=PATH|-  --sql-project=NAME\n")
+    out.push("Input:   --list-file=PATH  --stdin-name=NAME  --vcs=git  --no-recurse\n")
+    out.push("         --force-lang=LANG[,EXT]  --skip-leading=N[,EXT,...]  --docstring-as-code  --strip-str-comments\n")
+    out.push("         --skip-uniqueness  --read-binary-files  --only-count-files\n")
+    out.push("Archives: pass a .zip, .tar, .tar.gz or .tgz file directly\n")
+    out.push("Regex:   --match-f=RE  --not-match-f=RE  --match-d=RE  --not-match-d=RE\n")
+    out.push("         --fullpath  --include-content=RE  --exclude-content=RE\n")
+    out.push("         --ignore-regex='LANG,...|RE' (repeatable; * for all languages)\n")
+    out.push("Filters: --include-ext=LIST  --exclude-ext=LIST  --exclude-dir=LIST\n")
+    out.push("         --include-lang=LIST  --exclude-lang=LIST  --exclude-list-file=PATH\n")
+    out.push("         --max-file-size=MB  --no-autogen  --include-deps\n")
+    out.push("Report:  --by-file  --by-file-by-lang  --json  --csv  --csv-delimiter=C\n")
+    out.push("         --xml  --yaml  --md  --out=PATH  --report-file=PATH  --counted=PATH\n")
+    out.push("         --ignored=PATH  --found=PATH  --quiet  --hide-rate  --sum-one\n")
+    out.push("         --total  --percent  --by-percent=c|cm|cb|cmb|t\n")
+    out.push("         --3  --unique=PATH  --categorized=PATH  --show-os  --explain=LANG\n")
+    out.push("Catalog: --show-lang[=LANG]  --show-ext[=EXT]  --version  --help\n")
+    out
+}
+
+struct IgnoreRule {
+    languages: Vec<str>,
+    matcher: regex.PcreMatcher,
+}
+
+struct Options {
+    ignores: Vec<IgnoreRule> = [],
+    patterns: Map<str,regex.PcreMatcher> = Map.new(),
+    paths: Vec<str> = [],
+    flags: Map<str,str> = Map.new(),
+    format: str = "text",
+    error: str = "",
+    limit: u64 = 100,
+    skip_lines: u64 = 0,
+    skip_ext: Vec<str> = [],
+    force: Map<str,str> = Map.new(),
+    excluded: Set<str> = Set.new(),
+}
+
+fn opt(o: Options, key: str) -> str { o.flags.lookup(key) ?? "" }
+
+fn number(s: str) -> u64 {
+    try { std.num.parse_u64(s)? } catch {
+        std.Malformed { .. } => std.u64.MAX,
+        std.Overflow { .. } => std.u64.MAX,
+    }
+}
+
+fn parse(args: Vec<str>) -> Options {
+    let o = Options {}
+    let positional = false
+    let formats: Vec<str> = ["json","csv","xml","yaml","md"]
+    let switches: Vec<str> = ["help","version","quiet","hide-rate","sum-one","by-file","by-file-by-lang",
+        "skip-uniqueness","only-count-files","no-recurse","read-binary-files","docstring-as-code",
+        "no-autogen","include-deps","diff","ignore-case","ignore-whitespace","ignore-case-ext","strip-str-comments","follow-links","autoconf","git","original-dir","total","percent","fullpath","3","show-os"]
+    let regex_keys: Vec<str> = ["match-f","match-d","not-match-f","not-match-d","include-content","exclude-content"]
+    let values: Vec<str> = ["out","report-file","stdin-name","list-file","exclude-list-file","max-file-size",
+        "include-lang","exclude-lang","exclude-dir","include-ext","exclude-ext","force-lang",
+        "skip-leading","csv-delimiter","counted","ignored","found","vcs","by-percent","strip-comments","strip-code","sql","sql-project","ignore-regex","explain","categorized","unique"]
+    let i = 0u64
+    while i < args.len() {
+        let arg = args[i].clone()
+        i += 1
+        if positional || arg == "-" || !arg.starts_with("-") {
+            o.paths.push(arg)
+        } else if arg == "--" {
+            positional = true
+        } else {
+            let key = if arg == "-h" { "help" } else if arg == "-q" { "quiet" }
+                else if arg == "-v" { "version" } else { arg }
+            if key.starts_with("--") { key = key[2..key.len()].clone() }
+            let val = ""
+            let equals = key.contains("=")
+            if equals {
+                let j = try { key.find("=")? } catch { std.NotFound {} => 0u64 }
+                val = key[j+1..key.len()].clone()
+                key = key[0..j].clone()
+            }
+            if values.contains(key) || regex_keys.contains(key) {
+                if !equals && i < args.len() { val = args[i].clone(); i += 1 }
+                if val.is_empty() { o.error = "Missing value for --$key"; return o }
+            } else if formats.contains(key) && !equals {
+                o.format = key.clone()
+            } else if key != "show-lang" && key != "show-ext" && (equals || !switches.contains(key)) {
+                o.error = "Unknown option --$key"
+                return o
+            }
+            if (key == "strip-comments" || key == "strip-code") && (val.contains("/") || val.contains("\\")) {
+                o.error = "Expected a suffix without path separators"
+            }
+            if key == "sql" && val != "-" { o.flags.insert("out",val.clone()) }
+            if key == "ignore-regex" {
+                if !val.contains("|") { o.error = "Expected --ignore-regex=LANG|REGEX"; return o }
+                let bar = try { val.find("|")? } catch { std.NotFound {} => 0u64 }
+                let names = val[0..bar].clone().split(",")
+                try {
+                    let matcher = regex.compile_pcre(val[bar+1..val.len()].clone())?
+                    o.ignores.push(IgnoreRule { languages: names, matcher })
+                } catch {
+                    regex.Refused { why,.. } => { o.error = "Invalid --ignore-regex: $why"; return o },
+                }
+            }
+            if regex_keys.contains(key) {
+                try {
+                    let matcher = regex.compile_pcre(val)?
+                    o.patterns.insert(key.clone(),matcher)
+                } catch {
+                    regex.Refused { why, .. } => { o.error = "Invalid --$key expression: $why"; return o },
+                }
+            }
+            if key == "percent" { key = "by-percent"; val = "t" }
+            if key == "by-percent" && val != "t" && val != "c" && val != "cm" && val != "cb" && val != "cmb" {
+                o.error = "Invalid --by-percent (use c, cm, cb, cmb or t)"
+            }
+            if key == "report-file" { key = "out" }
+            if key == "vcs" && val != "git" { o.error = "Only --vcs=git is supported" }
+            if key == "max-file-size" {
+                o.limit = number(val)
+                if o.limit > 1000000000 { o.error = "Invalid --max-file-size" }
+            }
+            if key == "skip-leading" {
+                let parts = val.split(",")
+                o.skip_lines = number(parts[0])
+                if o.skip_lines == std.u64.MAX { o.error = "Invalid --skip-leading" }
+                o.skip_ext = parts.slice(1, parts.len())
+            }
+            if key == "force-lang" {
+                let parts = val.split(",")
+                if parts.len() == 1 { o.force.insert("", val.clone()) }
+                for j in 1..parts.len() { o.force.insert(parts[j].clone(), parts[0].clone()) }
+            }
+            if key == "csv-delimiter" { o.format = "csv" }
+            o.flags.insert(key, val)
+        }
+    }
+    if o.paths.is_empty() && !o.flags.contains("list-file") { o.paths.push(".") }
+    o
+}
+
+fn listed(o: Options, key: str, value: str) -> bool {
+    if !o.flags.contains(key) { return false }
+    for part in opt(o,key).split(",") {
+        if std.text.ascii_lower_str(part.trim()) == std.text.ascii_lower_str(value) { return true }
+    }
+    false
+}
+
+fn show(db: Catalog, o: Options) -> str {
+    let out = ""
+    if o.flags.contains("explain") {
+        let name = opt(o,"explain")
+        if db.rules.get_view(name) is .Some(s) {
+            out.push("$name\nLine comment: ${s.line}\nBlock comment: ${s.open} ... ${s.close}\n")
+            out.push("Nested: ${s.nested}\nDocstrings: ${s.doc_lang}\n")
+        }
+    } else if o.flags.contains("show-ext") {
+        let keys: Vec<str> = []
+        db.extensions.for_each { k, _ => keys.push(k.clone()) }
+        keys.sort()
+        for k in keys {
+            if opt(o,"show-ext").is_empty() || k == opt(o,"show-ext") {
+                let lang = db.extensions.lookup(k) ?? ""
+                out.push("$k\t$lang\n")
+            }
+        }
+    } else {
+        for line in catalog_data().lines() {
+            let p = line.split("\t")
+            if !o.flags.contains("show-lang") || opt(o,"show-lang").is_empty() || listed(o,"show-lang",p[0]) {
+                out.push("${p[0]}\t(${p[4]})\n")
+            }
+        }
+    }
+    out
+}

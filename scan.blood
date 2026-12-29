@@ -1,0 +1,362 @@
+namespace bloc
+
+@derive(Copy, std.Eq)
+struct Counts {
+    files: u64 = 0,
+    blank: u64 = 0,
+    comment: u64 = 0,
+    code: u64 = 0,
+}
+
+struct Syntax {
+    html: bool = false,
+    doc_lang: bool = false,
+    protect: bool = false,
+    binary: bool = false,
+    docs: bool = false,
+    lang: str = "",
+    line: str = "//",
+    open: str = "/*",
+    close: str = "*/",
+    nested: bool = false,
+    ticks: bool = false,
+    triple: bool = false,
+    hash: bool = false,
+}
+
+@inline
+fn at(d: [u8], i: u64, token: str) -> bool {
+    if token.is_empty() || i + token.len() > d.len() { return false }
+    for j in 0..token.len() {
+        if d[i+j] != token.byte(j) { return false }
+    }
+    true
+}
+
+fn line_marker(d: [u8], i: u64, lang: str) -> bool {
+    let c = d[i]
+    if lang == "SparForte" || lang == "Blyx" { return at(d,i,"#!") }
+    if lang == "AsciiDoc" { return at(d,i,"//") && !at(d,i,"////") }
+    if lang == "HTML EEx" { return at(d,i,"<% #") }
+    if lang == "KDL" { return at(d,i,"/-") }
+    if lang == "RobotFramework" { return at(d,i,"*** ") || at(d,i,"Comment ") || at(d,i,"[Documentation]") || at(d,i,"[Tags]") }
+    if lang == "CoCoA 5" { return at(d,i,"//") }
+    if lang == "Properties" { return c == 33 }
+    if lang == "Assembly" { return c == 59 || c == 64 || c == 124 || c == 33 || c == 42 }
+    if lang == "Idris" { return at(d,i,"|||") }
+    if lang == "Hoon" { return at(d,i,":<") || at(d,i,":>") }
+    if lang == "DOS Batch" || lang == "BrightScript" {
+        return at(d,i,"::") || at(d,i,"REM") || at(d,i,"Rem") || at(d,i,"rem")
+    }
+    if lang == "Visual Basic" || lang == "VBA" { return at(d,i,"Attribute ") || at(d,i,"Rem ") }
+    if lang == "xBase" { return c == 42 || at(d,i,"&&") || at(d,i,"NOTE") || at(d,i,"note") }
+    if lang == "Haml" { return c == 47 }
+    if lang == "SurrealQL" { return at(d,i,"--") }
+    if lang == "Fortran 90" || lang == "Fortran 77" {
+        return (c == 67 || c == 99 || c == 42) && (i == 0 || d[i-1] == 10) && (i+1 == d.len() || d[i+1] <= 32)
+    }
+    false
+}
+
+// Only block comments and multiline literals carry state across lines.
+fn scan(d: [u8], s: Syntax) -> Counts {
+    let records: Vec<SourceLine> = []
+    inspect(d,s,false,mut records)
+}
+
+@derive(Copy)
+struct SourceLine { kind: u8, start: u64, end: u64 }
+
+fn inspect(d: [u8], s: Syntax, capture: bool, mut records: Vec<SourceLine>) -> Counts {
+    let result = Counts { files: 1 }
+    let context = contextual(s.lang)
+    let raw_blocks = !s.protect && (s.lang == "C" || s.lang == "Go" || s.lang == "Groovy" || s.lang == "Svelte" || s.lang == "C3")
+    let specman = s.lang == "Specman e"
+    let lisp = s.lang == "Lisp"
+    let carry_end = 0u64
+    let forth_until = 0u64
+    let forth_exhausted = false
+    let last_end = std.u64.MAX
+    let joined = false
+    let block_start = 0u64
+    let carry = false
+    let ctx = Context {}
+    if s.lang == "Visual Basic" { ctx.vb_header = std.text.from_utf8_lossy(d).contains("Attribute VB_Name") }
+    let heredoc = ""
+    let special = ""
+    let doc = s.doc_lang && (s.docs || s.lang.starts_with("Elixir")) && s.lang != "Groovy"
+    let depth = 0u64
+    let quote = 0u8
+    let triple = false
+    let i = 0u64
+    if d.len() >= 3 && d[0] == 239 && d[1] == 187 && d[2] == 191 { i = 3 }
+    if i == 3 && d.len() == 3 { result.blank = 1 }
+    while i < d.len() {
+        let start = i
+        let merged = carry || (start < carry_end && carry_end == forth_until)
+        carry = false
+        let python_marker = false
+        let code = false
+        let comment = false
+        let line = false
+        while i < d.len() {
+            let c = d[i]
+            if c == 0 && !s.binary { return Counts {} }
+            if c == 10 || c == 13 {
+                i += 1
+                if c == 13 && i < d.len() && d[i] == 10 { i += 1 }
+                break
+            }
+            if s.lang == "Python" && (at(d,i,"/*") || at(d,i,"*/")) { python_marker = true }
+            if line || c == 32 || (c == 160 && s.lang == "Arduino Sketch") || (c >= 9 && c <= 12) {
+                i += 1
+            } else if i < forth_until {
+                comment = true
+                i += 1
+            } else if !heredoc.is_empty() {
+                if !code && at(d,i,heredoc) {
+                    let end = i+heredoc.len()
+                    if end == d.len() || d[end] == 59 || d[end] == 10 || d[end] == 13 { heredoc = "" }
+                }
+                code = true
+                line = true
+                i += 1
+            } else if !special.is_empty() {
+                comment = true
+                if at(d,i,special) {
+                    i += special.len()
+                    special = ""
+                    if joined { merged = start > block_start; joined = false }
+                } else { i += 1 }
+            } else if lisp && !code && !comment && c == 59 {
+                line = true
+                comment = true
+                i += 1
+            } else if lisp && at(d,i,"#|") {
+                // Complete inline pairs are removed before multiline Lisp blocks.
+                let end = inline_end(d,i+2,"|#")
+                if end == 0 { depth = 1; i += 2 } else { i = end }
+                comment = true
+            } else if depth > 0 {
+                comment = true
+                if at(d, i, s.close) {
+                    depth -= 1
+                    i += s.close.len()
+                    if s.lang == "Raku" && s.close == "=end" { line = true }
+                } else if s.nested && at(d, i, s.open) {
+                    depth += 1
+                    i += s.open.len()
+                } else { i += 1 }
+            } else if !code && triple && s.lang == "Swift" && at(d,i,"//") {
+                // cloc applies its line filter inside multiline Swift literals.
+                comment = true
+                line = true
+                i += 2
+            } else if raw_blocks && quote != 0 && at(d,i,"/*") {
+                // cloc's default block filter joins the code on either side
+                // of a matched span, even when the opener occurs in a literal.
+                if last_end == std.u64.MAX { last_end = last_block_end(d) }
+                if s.lang == "C3" || last_end >= i+2 {
+                    special = "*/"
+                    joined = true
+                    block_start = start
+                    quote = 0
+                    triple = false
+                    i += 2
+                } else { i += 1 }
+            } else if quote != 0 {
+                if !code && s.lang == "Python" && c == 35 && triple && inline_end(d,i+1,"\"\"\"") > 0 {
+                    python_marker = true
+                }
+                code = true
+                if c == 92 && i+1 < d.len() && d[i+1] > 13 {
+                    i += 2
+                } else if c == quote && (!triple || (i+2 < d.len() && d[i+1] == c && d[i+2] == c)) {
+                    quote = 0
+                    i += if triple { 3 } else { 1 }
+                    triple = false
+                } else { i += 1 }
+            } else if i == 0 && at(d,0,"#!") && s.hash && s.lang != "Blyx" && s.lang != "SparForte" {
+                code = true
+                line = true
+                i += 1
+            } else if doc && (c == 34 || c == 39) && i+2 < d.len() && d[i+1] == c && d[i+2] == c {
+                special = if c == 34 { "\"\"\"" } else { "'''" }
+                comment = true
+                i += 3
+            } else if doc && s.lang.starts_with("Elixir") && (at(d,i,"@doc ") || at(d,i,"@moduledoc ") || at(d,i,"@typedoc ")) {
+                comment = true
+                while i < d.len() && d[i] != 10 && d[i] != 13 && !at(d,i,"\"\"\"") && d[i] != 39 { i += 1 }
+            } else if c == 60 && s.html && at(d,i,"<!--") {
+                special = "-->"
+                comment = true
+                i += 4
+            } else if c == 60 && s.html && at(d,i,"<%--") {
+                special = "--%>"
+                comment = true
+                i += 4
+            } else if c == 123 && s.lang == "Pascal" && !at(d,i,"{$$") {
+                special = "}"
+                comment = true
+                i += 1
+            } else if c == 123 && s.lang.starts_with("Glimmer") && at(d,i,"{{!") {
+                special = "}}"
+                comment = true
+                i += 3
+            } else if c == 61 && (s.lang == "Perl" || s.lang == "Raku") && (at(d,i,"=head") || at(d,i,"=over")) {
+                special = "=cut"
+                comment = true
+                i += 1
+            } else if c == 45 && (s.lang == "Lua" || s.lang == "Luau") && at(d,i,"--[=") {
+                let j = i+3
+                special = "]"
+                while j < d.len() && d[j] == 61 { special.push("="); j += 1 }
+                if j < d.len() && d[j] == 91 { special.push("]"); i = j+1 }
+                else { special = ""; line = true; i += 1 }
+                comment = true
+            } else if !code && !comment && line_marker(d,i,s.lang) {
+                comment = true
+                line = true
+                i += 1
+            } else if c == 35 && s.lang == "X++" && !code && !comment {
+                i += 1
+            } else if c == 60 && s.lang == "PHP" && at(d,i,"<<<") {
+                code = true
+                i += 3
+                while i < d.len() && (d[i] == 32 || d[i] == 9 || d[i] == 39 || d[i] == 34) { i += 1 }
+                let begin = i
+                while i < d.len() && ((d[i] >= 65 && d[i] <= 90) || (d[i] >= 97 && d[i] <= 122) ||
+                    d[i] == 95 || (d[i] >= 48 && d[i] <= 57)) { i += 1 }
+                if i > begin { heredoc = std.text.from_utf8_lossy(d[begin..i]) }
+            } else if c == 68 && s.lang == "Quxlang" && at(d,i,"DOC <$$") {
+                special = "$$>"
+                comment = true
+                i += 6
+            } else if c == 47 && (s.lang == "C3" || s.lang == "Razor") && at(d,i,"/*") {
+                special = "*/"
+                comment = true
+                i += 2
+            } else if c == 123 && at(d,i,"{-#") && s.open == "{-" {
+                code = true
+                line = true
+                i += 1
+            } else if (s.lang == "kvlang" && at(d,i,"#:")) || (s.lang == "PO File" && at(d,i,"#,")) {
+                code = true
+                line = true
+                i += 1
+            } else if s.lang == "ECPP" && at(d,i,"<%doc>") {
+                special = "</%doc>"
+                comment = true
+                i += 6
+            } else if s.lang == "Civet" && at(d,i,"###") {
+                special = "###"
+                comment = true
+                i += 3
+            } else if s.lang == "Civet" && s.line == "//" && i > start && at(d,i,"///") {
+                code = true
+                line = true
+                i += 3
+            } else if s.lang == "Forth" && c == 40 {
+                let opener = i > start && d[i-1] <= 32 && i+1 < d.len() && d[i+1] <= 32
+                if opener {
+                    let end = inline_end(d,i+2,")")
+                    if end > 0 {
+                        comment = true
+                        i = end
+                        continue
+                    }
+                    if !forth_exhausted {
+                        forth_until = forth_close(d,i+1)
+                        forth_exhausted = forth_until == 0
+                    }
+                }
+                if i < forth_until {
+                    comment = true
+                    // The reference joins both sides of a multiline span.
+                    if code || merged { carry_end = forth_until }
+                } else { code = true }
+                i += 1
+            } else if s.protect && s.lang == "Svelte" && i > start && d[i-1] == 92 && at(d,i,"/*") {
+                code = true
+                i += 2
+            } else if at(d, i, s.open) {
+                comment = true
+                depth = 1
+                i += s.open.len()
+            } else if specman && !code && at(d,i,"--") {
+                comment = true
+                line = true
+                i += 2
+            } else if (!lisp && at(d, i, s.line)) || (s.hash && c == 35) {
+                if specman && code && at(d,i,"//") { carry = true }
+                comment = true
+                line = true
+                i += 1
+            } else {
+                code = true
+                if !lisp && s.lang != "Forth" && (c == 34 || c == 39 || (s.ticks && c == 96)) {
+                    quote = c
+                    triple = (s.triple || s.doc_lang) && i+2 < d.len() && d[i+1] == c && d[i+2] == c
+                    if triple { i += 2 }
+                }
+                i += 1
+            }
+        }
+        if !triple && quote != 96 && !(s.protect && s.lang == "OCaml" && quote == 34) { quote = 0 }
+        let kind = if code { 2u8 } else if comment { 1u8 } else { 0u8 }
+        if context {
+            let override_kind = classify_line(std.text.from_utf8_lossy(d[start..i]),s.lang,mut ctx)
+            if override_kind < 3 { kind = override_kind }
+        }
+        if python_marker || (merged && kind == 2) { kind = 1 }
+        if capture { records.push(SourceLine { kind, start, end: i }) }
+        if kind == 2 { result.code += 1 }
+        else if kind == 1 { result.comment += 1 }
+        else { result.blank += 1 }
+    }
+    result
+}
+
+fn inline_end(d: [u8], start: u64, token: str) -> u64 {
+    let i = start
+    while i < d.len() && d[i] != 10 && d[i] != 13 {
+        if at(d,i,token) { return i+token.len() }
+        i += 1
+    }
+    0
+}
+
+fn last_block_end(d: [u8]) -> u64 {
+    let i = d.len()
+    while i > 1 {
+        i -= 1
+        if d[i] == 47 && d[i-1] == 42 { return i-1 }
+    }
+    0
+}
+
+// Forth removes whole backslash lines and paired inline stack comments first.
+// Only remaining right parentheses can terminate a multiline comment.
+fn forth_close(d: [u8], from_pos: u64) -> u64 {
+    let i = from_pos
+    let bol = false
+    while i < d.len() {
+        let c = d[i]
+        if c == 10 || c == 13 {
+            bol = true
+        } else if c > 32 {
+            if bol && c == 92 {
+                while i < d.len() && d[i] != 10 && d[i] != 13 { i += 1 }
+                continue
+            }
+            bol = false
+            if c == 41 { return i+1 }
+            if c == 40 && d[i-1] <= 32 && d[i-1] != 10 && d[i-1] != 13 && i+1 < d.len() && d[i+1] <= 32 {
+                let end = inline_end(d,i+2,")")
+                if end > 0 { i = end; continue }
+            }
+        }
+        i += 1
+    }
+    0
+}

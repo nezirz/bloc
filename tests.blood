@@ -1,0 +1,176 @@
+namespace bloc
+
+test "physical lines and empty files" {
+    let s = syntax("Blood")
+    assert scan("", s) == Counts { files: 1 }
+    assert scan(" \t\r\n\r\n// c\rx", s) == Counts { files: 1, blank: 2, comment: 1, code: 1 }
+    assert scan("x\n", s).code == 1
+    assert scan("x\n", s).blank == 0
+}
+
+test "blocks and mixed code" {
+    let text = "/* a\n\n * b\n */ int n; // end\n/**/ /* b */\n"
+    assert scan(text, syntax("C")) == Counts { files: 1, blank: 1, comment: 3, code: 1 }
+    assert scan("/* /* */\nx\n*/", syntax("Rust")).comment == 3
+}
+
+test "quoted markers and escaped quotes" {
+    let text = "x = \"a\\\" /*\";\n// real\nconst t = `\n// literal\n`;"
+    assert scan(text, syntax("TypeScript")) == Counts { files: 1, code: 4, comment: 1 }
+    assert scan("'''\n# literal\n'''\n# real", syntax("Python")).comment == 1
+}
+
+test "other delimiters" {
+    assert scan("-- hi\n/* x */\nSELECT 1", syntax("SQL")).comment == 2
+    assert scan("<!--\nhi\n--> <p>", syntax("HTML")).comment == 2
+    assert scan("--[[foo\nbar]]", syntax("Lua")).comment == 2
+    assert scan("// a\n/* b */", syntax("CSS")).comment == 1
+}
+
+test "file recognition" {
+    assert language("dir/a.tsx") == "TypeScript"
+    assert language("dir/Makefile") == "make"
+    assert language("x.blood") == "Blood"
+    assert language("x.unknown") == ""
+}
+
+test "binary files and BOM" {
+    let bytes: Vec<u8> = [47, 47, 0, 10]
+    assert scan(bytes, syntax("C")) == Counts {}
+    let bom: Vec<u8> = [239, 187, 191, 35, 10]
+    assert scan(bom, syntax("Python")).comment == 1
+}
+
+test "recursive totals, exclusions and direct input" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("/repo/src/node_modules")?
+        std.sys.write_text("/repo/src/node_modules/lib.js", "ignored")?
+        std.sys.write_text("/repo/src/a.js", "x\n// c")?
+        std.sys.write_text("/repo/b.js", "\ny")?
+        std.sys.write_text("/repo/c.py", "# c")?
+        let db = catalog()
+        let r = Results {}
+        walk(db,Options {},mut r,"/repo")?
+        assert r.totals.len() == 2
+        assert r.totals.get("JavaScript")? == Counts { files: 2, blank: 1, comment: 1, code: 2 }
+        let single = Results {}
+        walk(db,Options {},mut single,"/repo/c.py")?
+        assert single.totals.get("Python")?.comment == 1
+    }
+}
+
+fn syntax(lang: str) -> Syntax { catalog().rules.lookup(lang) ?? Syntax {} }
+fn language(path: str) -> str { identify(catalog(), leaf(path)) }
+
+test "docstring policy and shebang" {
+    let s = syntax("Python")
+    s.docs = true
+    let text = "#!/usr/bin/python3\n'''doc\nmore'''\n# c\npass"
+    assert scan(text,s) == Counts { files: 1, code: 2, comment: 3 }
+    s.docs = false
+    assert scan(text,s) == Counts { files: 1, code: 4, comment: 1 }
+}
+
+test "catalog and disambiguation" {
+    let db = catalog()
+    assert db.rules.len() >= 400
+    assert db.extensions.len() >= 1000
+    assert identify(db,"main.h") == "C/C++ Header"
+    assert identify(db,"app.designer.cs") == "C# Designer"
+    assert sniff(db,"","", "#!/usr/bin/env python3\npass") == "Python"
+    assert sniff(db,"TypeScript","ts","<!DOCTYPE TS>") == "Qt Linguist"
+    assert sniff(db,"MATLAB","m","#import <Foundation/Foundation.h>") == "Objective-C"
+}
+
+test "diff counts repeated lines and changes" {
+    let left = Snapshot { lang: "C", code: ["x","a","x","b"], comments: ["// old"] }
+    let right = Snapshot { lang: "C", code: ["x","x","b","c","d"], comments: ["// new"] }
+    let delta = difference(left,right)
+    assert delta.same.code == 3
+    assert delta.modified == Counts { files: 1, code: 1, comment: 1 }
+    assert delta.added.code == 1
+    assert delta.removed.code == 0
+    assert common([],["a"]) == 0
+}
+
+test "invalid numeric flags and paths after delimiter" {
+    assert !parse(["--skip-leading=-3"]).error.is_empty()
+    assert parse(["--","-file.py"]).paths[0] == "-file.py"
+    assert percent(1,3) == "33.33"
+    assert percent(2,3) == "66.67"
+    assert percent(0,0) == "0.00"
+}
+
+test "MATLAB delimiters occupy a whole line" {
+    assert scan("x=1; %{\ny=2;\n%{\na\n%}\n",syntax("MATLAB")) == Counts { files: 1, code: 2, comment: 3 }
+}
+
+test "cloc joins comment boundaries in C and Go unless strings are protected" {
+    let c = syntax("C")
+    let text = "char *p = \"/*\";\nrun();\n/* tail */\n"
+    assert scan(text,c) == Counts { files: 1, comment: 2, code: 1 }
+    c.protect = true
+    assert scan(text,c) == Counts { files: 1, comment: 1, code: 2 }
+    let go = syntax("Go")
+    let literal = "x := \"*/*\"\nrun()\ny := \"*/*\"\n"
+    assert scan(literal,go).comment == 2
+    go.protect = true
+    assert scan(literal,go).comment == 0
+}
+
+test "Svelte and Groovy marker pairs spanning strings" {
+    let app = "<script>\nconst s = \"/*\";\nother();\nconst t = \"*/\";\n</script>\n"
+    let s = syntax("Svelte")
+    assert scan(app,s).comment == 2
+    s.protect = true
+    assert scan(app,s).code == 5
+    let g = syntax("Groovy")
+    g.docs = true
+    let script = "f(\n\"\"\" /*\n\"\"\")\ng(\n\"\"\" */\n\"\"\")\n"
+    assert scan(script,g).comment == 3
+    g.protect = true
+    assert scan(script,g).code == 6
+}
+
+test "Python glob marker and C3 raw literal filters" {
+    assert scan("paths = glob('src/*.py')\nrun()",syntax("Python")).comment == 1
+    let c3 = syntax("C3")
+    let raw = "char *x = `text\nnot /*\nend`;\n"
+    assert scan(raw,c3).comment == 1
+    c3.protect = true
+    assert scan(raw,c3).comment == 0
+}
+
+test "Perl and Prolog scores use syntax and interpreter" {
+    assert perl_or_prolog("#!/usr/bin/env ruby\nputs 1") == "Prolog"
+    assert perl_or_prolog("run(X) :- item(X).") == "Prolog"
+    assert perl_or_prolog("#!/usr/bin/perl\n# :-") == "Perl"
+    assert perl_or_prolog("sub task {\nprint 2;\n}") == "Perl"
+}
+
+test "Pony accepts ordinary blocks alongside docstrings" {
+    let s = syntax("Pony")
+    s.docs = true
+    let src = "/* header\n * details\n */\n\"\"\"doc\"\"\"\nactor Foo"
+    assert scan(src,s) == Counts { files: 1, comment: 4, code: 1 }
+}
+
+test "Forth removes inline stack comments before joining blocks" {
+    let s = syntax("Forth")
+    assert scan("left ( body\n  middle ( inline )\n  ) right\nend\n",s) == Counts { files: 1, comment: 2, code: 2 }
+    assert scan(": foo ( a -- b )\n  \\ note\n  postpone (\n  dup ;\n",s) == Counts { files: 1, comment: 1, code: 3 }
+    assert scan(" ( comment )\nword\n",s).comment == 1
+}
+
+test "Lisp paired markers and Specman inline boundaries" {
+    let lisp = "; leading\n#| outer\n#| inner\nend |# tail\n|#\n"
+    assert scan(lisp,syntax("Lisp")) == Counts { files: 1, comment: 3, code: 2 }
+    let spec = "explanation\n<'\n-- comment\na = 1; // note\nb = 2;\n'>\n"
+    assert scan(spec,syntax("Specman e")) == Counts { files: 1, comment: 2, code: 4 }
+}
+
+test "protected OCaml multiline string" {
+    let s = syntax("OCaml")
+    s.protect = true
+    assert scan("let s = \"\n (*\n\"\nlet x = 1",s).code == 4
+}

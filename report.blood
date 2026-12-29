@@ -1,0 +1,200 @@
+namespace bloc
+
+fn field(value: str, width: u64, left: bool) -> str {
+    let pad = ""
+    while pad.len() + value.len() < width { pad.push(" ") }
+    if left { "$value$pad" } else { "$pad$value" }
+}
+
+fn csv(s: str, sep: str) -> str {
+    if s.contains(sep) || s.contains("\"") || s.contains("\n") || s.contains("\r") {
+        let escaped = s.replace("\"","\"\"")
+        return "\"$escaped\""
+    }
+    s.clone()
+}
+
+fn xml(s: str) -> str {
+    s.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;").replace("\"","&quot;").replace("\n","&#10;")
+}
+
+fn decimal(n: u64) -> str { "${n/100}.${n/10%10}${n%10}" }
+
+fn percent(value: u64, base: u64) -> str {
+    if base == 0 { return "0.00" }
+    let scaled = (value*10000+base/2)/base
+    "${scaled/100}.${scaled/10%10}${scaled%10}"
+}
+
+priv fn line(r: Row, files: bool, total: bool, o: Options, width: u64, sum: Counts) -> str {
+    let n = r.counts
+    let name = r.name.clone()
+    let lang = r.lang.clone()
+    let f = "${n.files}"
+    let b = "${n.blank}"
+    let c = "${n.comment}"
+    let k = "${n.code}"
+    let mode = opt(o,"by-percent")
+    let structured = o.format == "json" || o.format == "yaml"
+    let suffix = if structured && !mode.is_empty() && !total { "_pct" } else { "" }
+    if mode == "t" {
+        b = percent(n.blank,sum.blank)
+        c = percent(n.comment,sum.comment)
+        k = percent(n.code,sum.code)
+    } else if !mode.is_empty() && (!structured || !total) {
+        let base = n.code
+        if mode.contains("b") { base += n.blank }
+        if mode.contains("m") { base += n.comment }
+        b = percent(n.blank,base)
+        c = percent(n.comment,base)
+        k = percent(n.code,base)
+    }
+    let show_total = o.flags.contains("total") && !o.flags.contains("diff")
+    let scale = o.flags.contains("3") && !o.flags.contains("diff")
+    let x = decimal(r.factor)
+    let y = decimal(r.scaled)
+    let lines = n.blank+n.comment+n.code
+    let out = ""
+    if o.format == "json" || o.format == "yaml" {
+        let key = std.json.encode(name)
+        let extra = if files && !total { "\"language\": ${std.json.encode(lang)}" } else { "\"nFiles\": $f" }
+        out.push("$key: {$extra, \"blank$suffix\": $b, \"comment$suffix\": $c, \"code$suffix\": $k")
+        if show_total { out.push(", \"total\": $lines") }
+        if scale { out.push(", \"factor\": $x, \"scaled\": $y") }
+        out.push("}")
+    } else if o.format == "xml" {
+        let tag = if total { "total sum_files=\"$f\"" }
+            else if files { "file name=\"${xml(name)}\" language=\"${xml(lang)}\"" }
+            else { "language name=\"${xml(name)}\" files_count=\"$f\"" }
+        out.push("  <$tag blank=\"$b\" comment=\"$c\" code=\"$k\"")
+        if show_total { out.push(" total=\"$lines\"") }
+        if scale { out.push(" factor=\"$x\" scaled=\"$y\"") }
+        out.push(" />\n")
+    } else if o.format == "csv" {
+        let sep = o.flags.lookup("csv-delimiter") ?? ","
+        let a = if files { if total { "SUM" } else { csv(lang,sep) } } else { f.clone() }
+        let second = if files && total { "" } else { csv(name,sep) }
+        out.push("$a$sep$second$sep$b$sep$c$sep$k")
+        if show_total { out.push("$sep$lines") }
+        if scale { out.push("$sep$x$sep$y") }
+        out.push("\n")
+    } else {
+        let label = if files && !total { lang.clone() } else { f.clone() }
+        if o.format == "md" {
+            let safe = name.replace("|","\\|").replace("\n"," ")
+            out.push("$safe|$label|$b|$c|$k")
+            if show_total { out.push("|$lines") }
+            if scale { out.push("|$x|$y") }
+            out.push("\n")
+        } else {
+            let size = if files { 24u64 } else { 12u64 }
+            out.push("${field(name,width,true)} ${field(label,size,false)}${field(b,12,false)}${field(c,12,false)}${field(k,12,false)}")
+            if show_total { out.push(field("$lines",12,false)) }
+            if scale { out.push(field(x,12,false)); out.push(field(y,16,false)) }
+            out.push("\n")
+        }
+    }
+    out
+}
+
+priv fn section(mut rows: Vec<Row>, files: bool, o: Options, header: bool, db: Catalog) -> str {
+    rows.sort_by { a,b =>
+        match b.counts.code.cmp(a.counts.code) {
+            .Equal => a.name.cmp(b.name),
+            other => other,
+        }
+    }
+    let scale = o.flags.contains("3")
+    let scaled = 0u64
+    if scale {
+        for i in 0..rows.len() {
+            let key = if files { rows[i].lang.clone() } else { rows[i].name.clone() }
+            let factor = db.factors.lookup(key) ?? 100
+            rows[i].factor = factor
+            rows[i].scaled = factor*rows[i].counts.code
+            scaled += rows[i].scaled
+        }
+    }
+    let sum = Counts {}
+    let width = 20u64
+    for r in rows {
+        sum = add(sum,r.counts)
+        if r.name.len() > width { width = r.name.len() }
+    }
+    let out = ""
+    let rule = ""
+    let first = if files { "File" } else { "Language" }
+    let second = if files { "language" } else { "files" }
+    let tag = if files { "files" } else { "languages" }
+    let show_total = o.flags.contains("total")
+    let json = o.format == "json"
+    if json || o.format == "yaml" {
+        if json { out.push("{\n") }
+        if header {
+            let n = sum.blank + sum.comment + sum.code
+            out.push("\"header\": {\"bloc_version\": \"$VERSION\", \"n_files\": ${sum.files}, \"n_lines\": $n}")
+            if json { out.push(",") }
+            out.push("\n")
+        }
+    } else if o.format == "xml" {
+        out.push("<$tag>\n")
+    } else if o.format == "csv" {
+        let sep = o.flags.lookup("csv-delimiter") ?? ","
+        let cols = if files { "language,filename" } else { "files,language" }
+        out.push("$cols,blank,comment,code".replace(",",sep))
+        if show_total { out.push("${sep}total") }
+        if scale { out.push("${sep}scale${sep}3rd gen. equiv") }
+        out.push("\n")
+    } else if o.format == "md" {
+        out.push("$first|$second|blank|comment|code")
+        if show_total { out.push("|total") }
+        if scale { out.push("|scale|3rd gen. equiv") }
+        out.push("\n:---|---:|---:|---:|---:")
+        if show_total { out.push("|---:") }
+        if scale { out.push("|---:|---:") }
+        out.push("\n")
+    } else {
+        let size = if files { 24u64 } else { 12u64 }
+        out.push("${field(first,width,true)} ${field(second,size,false)}       blank     comment        code")
+        if show_total { out.push("       total") }
+        if scale { out.push("       scale  3rd gen. equiv") }
+        out.push("\n")
+        while rule.len()+1 < out.len() { rule.push("-") }
+        rule.push("\n")
+        out.push(rule)
+    }
+    for r in rows {
+        out.push(line(r,files,false,o,width,sum))
+        if json { out.push(",\n") }
+        if o.format == "yaml" { out.push("\n") }
+    }
+    out.push(rule)
+    out.push(line(Row { name: "SUM", counts: sum, scaled, factor: if sum.code == 0 { 0 } else { (scaled+sum.code/2)/sum.code } },files,true,o,width,sum))
+    if json { out.push("\n}\n") }
+    if o.format == "yaml" { out.push("\n") }
+    if o.format == "xml" { out.push("</$tag>\n") }
+    out
+}
+
+fn render(mut r: Results, o: Options, db: Catalog) -> str {
+    let rows: Vec<Row> = []
+    r.totals.for_each { name,counts => rows.push(Row { name: name.clone(), counts }) }
+    let both = o.flags.contains("by-file-by-lang")
+    let files = both || o.flags.contains("by-file")
+    let out = ""
+    if o.format == "xml" { out.push("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<results>\n") }
+    if files {
+        let body = section(mut r.files,true,o,true,db)
+        if both && o.format == "json" { out.push("{\"by_file\": $body, \"by_lang\": ") }
+        else if both && o.format == "yaml" { out.push("by_file:\n  ${body.trim().replace("\n","\n  ")}\n") }
+        else { out.push(body) }
+    }
+    if !files || both {
+        let body = section(mut rows,false,o,!both,db)
+        if both && o.format == "yaml" { out.push("by_lang:\n  ${body.trim().replace("\n","\n  ")}\n") }
+        else { out.push(body) }
+    }
+    if both && o.format == "json" { out.push("}\n") }
+    if o.format == "xml" { out.push("</results>\n") }
+    out
+}

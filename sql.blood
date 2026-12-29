@@ -1,0 +1,23 @@
+namespace bloc
+
+fn sql_text(value: str) -> str {
+    let text = value.replace("'","''")
+    "'$text'"
+}
+
+fn sql_report(rows: Vec<Row>, o: Options, db: Catalog) -> str {
+    let project = sql_text(o.flags.lookup("sql-project") ?? "bloc")
+    let out = "BEGIN TRANSACTION;\n"
+    out.push("CREATE TABLE IF NOT EXISTS metadata (id INTEGER PRIMARY KEY, timestamp TEXT, Project TEXT, elapsed_s REAL);\n")
+    out.push("CREATE TABLE IF NOT EXISTS t (id INTEGER, Project TEXT, Language TEXT, File TEXT, File_dirname TEXT, File_basename TEXT, nBlank INTEGER, nComment INTEGER, nCode INTEGER, nScaled REAL, FOREIGN KEY(id) REFERENCES metadata(id));\n")
+    out.push("INSERT INTO metadata(timestamp,Project) VALUES(CURRENT_TIMESTAMP,$project);\n")
+    for row in rows {
+        let n = row.counts
+        let scaled = decimal(n.code*(db.factors.lookup(row.lang) ?? 100))
+        let dir = try { std.path.parent(row.name)? } catch { std.NotFound {} => "." }
+        out.push("INSERT INTO t VALUES((SELECT MAX(id) FROM metadata),$project,${sql_text(row.lang)},${sql_text(row.name)},")
+        out.push("${sql_text(dir)},${sql_text(leaf(row.name))},${n.blank},${n.comment},${n.code},$scaled);\n")
+    }
+    out.push("COMMIT;\n")
+    out
+}

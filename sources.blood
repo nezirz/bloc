@@ -1,0 +1,81 @@
+namespace bloc
+
+fn matches(o: Options, key: str, text: [u8]) -> bool {
+    if o.patterns.get_view(key) is .Some(matcher) { return matcher.is_match(text) }
+    false
+}
+
+fn accepts(o: Options, name: str) -> bool {
+    if !o.patterns.is_empty() {
+        let dir = try { std.path.parent(name)? } catch { std.NotFound {} => "." }
+        let file = if o.flags.contains("fullpath") { name.clone() } else { leaf(name) }
+        if matches(o,"not-match-f",file) || matches(o,"not-match-d",dir) { return false }
+        if o.patterns.contains("match-f") && !matches(o,"match-f",file) { return false }
+        if o.patterns.contains("match-d") && !matches(o,"match-d",dir) { return false }
+    }
+    let ext = extension(name)
+    !o.excluded.contains(std.path.normalize(name)) && !listed(o,"exclude-ext",ext) &&
+        (!o.flags.contains("include-ext") || listed(o,"include-ext",ext))
+}
+
+fn git_tree(db: Catalog, o: Options, mut r: Results, rev: str)
+    needs { std.sys.Process, std.sys.Fs } fails { std.sys.IoError } {
+    if rev.starts_with("-") || rev.is_empty() { fail std.sys.io(std.sys.IoKind.Invalid,rev) }
+    let cmd = std.sys.command("git")
+    cmd.args = ["ls-tree","-rlz",rev.clone(),"--"]
+    let listing = std.sys.Process.run_status(cmd)?
+    if listing.status != (std.sys.Exit.Code { code: 0 }) { fail std.sys.io(std.sys.IoKind.Invalid,rev) }
+    for entry in listing.stdout.split("\0") {
+        if entry.starts_with("100") && entry.contains("\t") {
+            let tab = try { entry.find("\t")? } catch { std.NotFound {} => 0u64 }
+            let meta = entry[0..tab].clone().split(" ")
+            let name = entry[tab+1..entry.len()].clone()
+            let allowed = accepts(o,name) && (!o.flags.contains("no-recurse") || !name.contains("/"))
+            for part in name.split("/") {
+                if listed(o,"exclude-dir",part) { allowed = false }
+            }
+            if o.flags.contains("found") { r.found.push("$name\n") }
+            if allowed && meta.len() >= 4 && number(meta[meta.len()-1]) <= o.limit*1048576 {
+                let blob = std.sys.command("git")
+                blob.args = ["cat-file","blob",meta[2].clone()]
+                let data = std.sys.run_bytes(blob,o.limit*1048576)?
+                if data.truncated || data.status != (std.sys.Exit.Code { code: 0 }) {
+                    fail std.sys.io(std.sys.IoKind.Invalid,name)
+                }
+                count_data(db,o,mut r,name,data.stdout)?
+            } else { ignore(mut r,o,name,"excluded or size") }
+        }
+    }
+}
+
+fn source(db: Catalog, o: Options, mut r: Results, path: str)
+    needs { std.sys.Process, std.sys.Fs } fails { std.sys.IoError } {
+    if archive_name(path) && std.sys.Fs.exists(path)? && file_kind(path)? == .File {
+        read_archive(db,o,mut r,path)?
+    } else if o.flags.contains("git") && !std.sys.Fs.exists(path)? {
+        r.root = "."
+        git_tree(db,o,mut r,path)?
+    } else if o.flags.contains("vcs") && !o.flags.contains("git") {
+        git_files(db,o,mut r,path)?
+    } else {
+        walk(db,o,mut r,path)?
+    }
+}
+
+// Exclusive creation prevents collisions between equal basenames or existing files.
+fn strip(o: Options, path: str, d: [u8], records: Vec<SourceLine>) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let base = if o.flags.contains("original-dir") { path.clone() } else { leaf(path) }
+    for flag in ["strip-comments","strip-code"] {
+        if o.flags.contains(flag) {
+            let keep = if flag == "strip-comments" { 2u8 } else { 1u8 }
+            let output = std.bytes.Bytes.new()
+            for rec in records {
+                if rec.kind == keep { output.push_bytes(d[rec.start..rec.end]) }
+            }
+            let filename = "$base.${opt(o,flag)}"
+            let fd = std.sys.Fs.open(filename,.CreateNew)?
+            defer std.sys.Fs.close_quiet(move fd)
+            std.sys.Fs.write_all(fd,output)?
+        }
+    }
+}
