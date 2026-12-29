@@ -2,7 +2,9 @@
 
 [Read the Flutter benchmark](benchmarks/bloc-vs-cloc.md) · [Reproduce the comparison](benchmarks/README.md) · [Raw data](benchmarks/results/runs.csv)
 
-Broji fajlove, prazne linije, komentare i kod po programskom jeziku. Izvršni program je napisan u Bloodu. Za pokretanje ne treba Perl, Python niti instaliran cloc. Git opcije zahtijevaju lokalni Git.
+bloc counts files, blank lines, comments, and lines of code by programming language. The executable is written in Blood and runs without Perl, Python, or cloc. Git features require a local Git installation.
+
+## Quick start
 
 ```sh
 bloc .
@@ -23,20 +25,35 @@ bloc --explain=Python
 bloc --help
 ```
 
-## Pravila
+## How bloc counts lines
 
-- Svaka fizička linija pripada jednoj kategoriji. Kod ima prednost nad komentarom. Prazne linije unutar blok komentara ostaju prazne. Podržani su LF, CRLF, CR, UTF-8 BOM i posljednja linija bez novog reda.
-- Katalog sadrži 418 jezika i formata te 1.022 ekstenzije. Prepoznavanje koristi imena, složene ekstenzije, sadržaj i shebang. Ekstenzije razlikuju velika i mala slova. Opcija `--ignore-case-ext` koristi mala slova. `--force-lang=Python,custom` određuje jezik za posebnu ekstenziju.
-- Podrazumijevano se preskaču prazni fajlovi, nepoznati formati, binarni fajlovi s NUL bajtom i duplikati po sadržaju (BLAKE3). Pri obilasku jednog direktorija od identičnih fajlova zadržava se leksikografski posljednja prepoznata putanja. Za sve kopije koristi `--skip-uniqueness`. Neprimjereno je koristiti taj prekidač samo kod jednog alata pri poređenju.
-- Direktoriji .git, .hg, .svn, .blood, .toolchain i .browser-profile se preskaču pri obilasku. Za uključivanje node_modules, target, .venv i __pycache__ koristi `--include-deps`. Za praćene Git fajlove koristi `--vcs=git`. Uobičajeni obilazak ne čita .gitignore.
-- Simbolički linkovi na fajlove se prate. Za linkove na poddirektorije koristi `--follow-links`. Pri obilasku je granica 100 MiB po fajlu, podesiva cijelim brojem uz `--max-file-size`.
-- Python docstringovi se po pravilu računaju kao komentari. Prekidač `--docstring-as-code` ih računa kao kod. Pravila prate filtere cloc-a i mogu se razlikovati od sintakse jezika. Primjer je `/*` u stringu, koji može otvoriti komentar preko više linija. Za zaštitu stringova u jezicima poput C-a, Go-a i Groovyja koristi `--strip-str-comments`. Ova opcija zavisi od jezika. Python filter i dalje računa linije s `/*` ili `*/` kao komentare, čak i u glob izrazima.
-- Opcije `--include-content`, `--exclude-content`, `--match-f`, `--not-match-f`, `--match-d`, `--not-match-d` i `--ignore-regex` koriste Blood regex PCRE podskup. Za ignorisanje linija može se ponoviti `--ignore-regex='Jezik1,Jezik2|izraz'` ili koristiti * za sve jezike.
-- ZIP, TAR, TAR.GZ i TGZ se zadaju izravno kao argument. Arhive se čitaju u memoriji bez raspakivanja na disk, do 256 MiB po arhivi i raspakovanom sadržaju, uz dodatne granice Blood biblioteka. Ugniježđene arhive se ne obrađuju.
+Each physical line belongs to exactly one category. A line containing both code and a comment counts as code. Blank lines inside block comments count as blank. bloc handles LF, CRLF, and CR line endings, a UTF-8 BOM, and a final line without a trailing newline.
 
-## Izvještaji
+### File selection
 
-Tekst, JSON, XML, YAML, CSV, Markdown i SQL za SQLite. Koristi `--by-file`, `--by-file-by-lang`, `--total`, `--percent`, `--by-percent=cmb` ili `--3` za procjenu ekvivalenta u jezicima treće generacije. Faktor je 1 kad nema izvorne vrijednosti. `--quiet`, `--hide-rate` i `--sum-one` odgovaraju zadanom prikazu. Izvještaji ne sadrže podatke o brzini.
+- **Language detection.** The catalog covers 418 languages and formats and 1,022 extensions. bloc checks filenames, compound extensions, file contents, and shebangs. Extensions are case-sensitive by default. Use `--ignore-case-ext` to lowercase extensions or `--force-lang=Python,custom` to treat files ending in `.custom` as Python.
+- **Duplicates.** By default, bloc skips empty files, unknown formats, binary files containing a NUL byte, and files with identical content. It uses BLAKE3 to detect duplicates. When scanning a single directory, it keeps the lexicographically last recognized path for each group of identical files. Use `--skip-uniqueness` to count every copy. When comparing tools, use the same duplicate policy for both.
+- **Directories.** Directory scans skip `.git`, `.hg`, `.svn`, `.blood`, `.toolchain`, and `.browser-profile`. Use `--include-deps` to include `node_modules`, `target`, `.venv`, and `__pycache__`. Ordinary directory scans ignore `.gitignore` rules. Use `--vcs=git` to count files tracked by Git.
+- **Symlinks and file size.** bloc follows symlinks to files. Use `--follow-links` to follow symlinks to subdirectories. Directory scans limit each file to 100 MiB by default. Pass a whole number of MiB to `--max-file-size` to change the limit.
+- **Archives.** Pass ZIP, TAR, TAR.GZ, or TGZ files directly as arguments. bloc reads archives in memory without extracting files to disk. Both the archive and its uncompressed contents must fit within 256 MiB each. Blood libraries may impose additional limits. bloc skips nested archives.
+
+### Comments and filters
+
+Python docstrings count as comments by default. Use `--docstring-as-code` to count them as code.
+
+The counting rules follow cloc’s filters and can differ from a language’s syntax. For example, `/*` inside a string can start a multiline comment. Use `--strip-str-comments` to protect strings in languages such as C, Go, and Groovy. Behavior varies by language. The Python filter still treats lines containing `/*` or `*/` as comments, even in glob patterns.
+
+The options `--include-content`, `--exclude-content`, `--match-f`, `--not-match-f`, `--match-d`, `--not-match-d`, and `--ignore-regex` use the subset of PCRE supported by Blood’s regex library. To ignore matching lines, repeat `--ignore-regex='Language1,Language2|pattern'` as needed or use `*` for all languages.
+
+## Reports
+
+bloc supports plain text, JSON, XML, YAML, CSV, Markdown, and SQL for SQLite.
+
+- Use `--by-file`, `--by-file-by-lang`, or `--total` to choose how to group results.
+- Use `--percent` or `--by-percent=cmb` for percentages.
+- Use `--3` to estimate equivalent lines of code in a third-generation language. The conversion factor defaults to 1 when the source provides no value.
+
+The default output already matches the behavior of `--quiet`, `--hide-rate`, and `--sum-one`. Reports omit processing rates.
 
 ```sh
 bloc --csv --csv-delimiter=';' --out=counts.csv src
@@ -45,15 +62,23 @@ bloc --counted=counted.txt --ignored=ignored.txt src
 bloc --strip-comments=code --strip-code=comments --original-dir src/main.c
 ```
 
-Izlazni izvještaji zamjenjuju sadržaj navedenog fajla. Za izdvojeni kod i komentare alat pravi **nove** fajlove s navedenim sufiksom i odbija prepisivanje. Miješane linije ostaju cijele u kodu. Izdvajanje podržava lokalne fajlove i direktorije.
+Reports overwrite the specified output file. When extracting code or comments, bloc creates **new files** with the requested suffix and refuses to overwrite existing files. Lines containing both code and comments remain intact in the code output. Extraction works with local files and directories.
 
-`--diff` koristi relativne putanje i Myersov algoritam za poređenje koda i komentara po kategoriji. Podržava tekst i JSON, `--by-file`, `--ignore-case` i `--ignore-whitespace`. Drži oba skupa linija u memoriji. Preimenovanja, raspored praznih linija i razvrstavanje izmjena mogu se razlikovati od cloc-a. Git revizije se čitaju bez checkouta.
+### Comparing revisions and directories
 
-Izlazni kod 0 označava uspjeh, 1 grešku čitanja ili pisanja, a 2 neispravne argumente ili listu putanja.
+`--diff` matches files by relative path and uses the Myers diff algorithm to compare code and comments separately. It supports text and JSON output, `--by-file`, `--ignore-case`, and `--ignore-whitespace`. Both sets of lines stay in memory. Results can differ from cloc in how the tools handle renames, blank line placement, and the classification of changes. bloc reads Git revisions without checking them out.
 
-## Izgradnja i testiranje
+### Exit codes
 
-Testirano uz [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26). Zavisnosti regex, zip i tar zaključane su u package.lock. Iz korijena projekta može se koristiti lokalni kompajler.
+| Code | Meaning |
+| ---: | --- |
+| 0 | Success |
+| 1 | Read or write error |
+| 2 | Invalid arguments or path list |
+
+## Building and testing
+
+Tested with [Blood 0.0.26](https://github.com/anomalyco/blood/releases/tag/v0.0.26). The `package.lock` file pins the regex, zip, and tar dependencies. Run the following commands from the project root with the Blood compiler in `.toolchain` or on your `PATH`.
 
 ```sh
 export PATH="$PWD/.toolchain:$PATH"
@@ -65,26 +90,28 @@ blood build --release -o bloc
 python3 tools/test_cli.py ./bloc
 ```
 
-## Kompatibilnost sa cloc 2.13
+## Compatibility with cloc 2.13
 
-Na [referentnom skupu cloc 2.13](https://github.com/AlDanial/cloc/tree/c06fce0ed268ec2a497e7997b5bd33422445cf62/tests/inputs) provjeravaju se skup putanja, jezik, broj praznih linija, komentara i koda za svaki fajl te ukupni zbirovi. [Rezultati provjere](compatibility.txt) dobijeni su lokalno na macOS-u.
+The comparison uses the [cloc 2.13 test inputs](https://github.com/AlDanial/cloc/tree/c06fce0ed268ec2a497e7997b5bd33422445cf62/tests/inputs). It checks the set of file paths, each file’s language and counts of blank lines, comments, and code, and the overall totals. The [recorded results](compatibility.txt) come from a local run on macOS.
 
-| Način brojanja | Potpuno podudaranje |
+| Counting mode | Exact file matches |
 | --- | ---: |
-| Zadano uklanjanje duplikata | 454/454 |
-| Sve kopije uz `--skip-uniqueness` | 532/532 |
-| Sve kopije uz `--strip-str-comments` | 532/532 |
-| Sve kopije uz `--docstring-as-code` | 532/532 |
-| Sve kopije uz `--only-count-files` | 532/532 |
+| Default deduplication | 454/454 |
+| All copies with `--skip-uniqueness` | 532/532 |
+| All copies with `--strip-str-comments` | 532/532 |
+| All copies with `--docstring-as-code` | 532/532 |
+| All copies with `--only-count-files` | 532/532 |
 
 ```sh
 python3 tools/compare.py .toolchain/cloc ./bloc --strict --matrix
 ```
 
-Prvi argument je putanja do lokalnog repozitorija cloc na reviziji `c06fce0ed268ec2a497e7997b5bd33422445cf62`. Skripta zahtijeva Perl za referentni program. Bez opcije `--matrix` provjerava samo sve kopije. Opcija `--strict` vraća grešku za razlike u putanjama, pojedinačnim brojevima ili zbiru.
+The first argument is the path to a local clone of cloc at commit `c06fce0ed268ec2a497e7997b5bd33422445cf62`. The script requires Perl to run cloc. Without `--matrix`, it runs only the all-copies comparison with `--skip-uniqueness`. With `--strict`, it exits with an error if paths, per-file counts, or totals differ.
 
-Podudaranje obuhvata ovih pet provjera. Ono ne garantuje identičnu klasifikaciju svake pojedinačne linije, svih jezika i svih mogućih ulaza. Izlazna zaglavlja i opcije se razlikuju. Nisu implementirani svi formati arhiva, učitavanje vlastitih definicija jezika, paralelna obrada ni sabiranje postojećih izvještaja.
+These results cover the five configurations above. Matching counts do not guarantee identical classification of every line across all languages and inputs. Output headers and supported options differ. bloc supports a subset of cloc’s archive formats and does not yet support custom language definitions, parallel processing, or combining existing reports.
 
-## Porijeklo kataloga
+## Language catalog
 
-[tools/catalog.py](tools/catalog.py) generiše catalog.blood iz izlaza `cloc --write-lang-def-incl-dup` i dodatnih pravila. Za regenerisanje pokreni `python3 tools/catalog.py .toolchain/cloc/cloc`. Izvorni podaci [cloc](https://github.com/AlDanial/cloc) © 2006–2026 Al Danial, GPL-2.0-or-later. Licenca je priložena u [COPYING](COPYING).
+[tools/catalog.py](tools/catalog.py) generates `catalog.blood` from the output of `cloc --write-lang-def-incl-dup` and additional rules. To regenerate the catalog, run `python3 tools/catalog.py .toolchain/cloc/cloc`.
+
+Source data from [cloc](https://github.com/AlDanial/cloc) © 2006–2026 Al Danial, licensed under GPL-2.0-or-later. See [COPYING](COPYING) for the license.
